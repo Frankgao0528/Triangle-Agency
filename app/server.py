@@ -19,7 +19,7 @@ from websockets.server import ServerConnection
 
 # ===== 配置 =====
 HOST = "0.0.0.0"
-PORT = 8080  # HTTP 和 WebSocket 同一个端口
+PORT = int(os.environ.get("PORT", 8080))  # HTTP 和 WebSocket 同一个端口
 STATIC_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ===== 获取本机IP =====
