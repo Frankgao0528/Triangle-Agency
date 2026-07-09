@@ -1,0 +1,17 @@
+{
+  "name": "三角机构 - 骰子台",
+  "short_name": "骰子台",
+  "description": "三角机构TRPG专用6D4骰子台",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0d0d1a",
+  "theme_color": "#1a1a2e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

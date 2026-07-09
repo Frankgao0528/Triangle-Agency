@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>三角机构 - 骰子台</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css?v=11">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部标题 -->
+    <header>
+      <div class="logo">
+        <button class="menu-btn hidden" id="menuBtn">☰</button>
+        <svg viewBox="0 0 40 40" class="triangle-logo">
+          <polygon points="20,2 38,36 2,36" fill="none" stroke="#e63946" stroke-width="2.5"/>
+          <polygon points="20,10 30,32 10,32" fill="none" stroke="#e63946" stroke-width="1.5" opacity="0.6"/>
+          <polygon points="20,18 26,30 14,30" fill="none" stroke="#e63946" stroke-width="1" opacity="0.3"/>
+        </svg>
+        <h1>三角机构</h1>
+        <span class="badge">骰子台 v0.2</span>
+      </div>
+    </header>
+
+    <!-- 顶部菜单弹窗 -->
+    <div id="menuOverlay" class="overlay hidden">
+      <div class="menu-card">
+        <div class="menu-card-header">
+          <span class="menu-title">菜单</span>
+          <button class="btn btn-small" id="menuCloseBtn">✕</button>
+        </div>
+        <div class="menu-body" id="menuBody">
+          <!-- 菜单首页 -->
+          <div id="menuHome">
+            <div class="menu-item" data-view="profile">
+              <span class="menu-item-icon">👤</span>
+              <span>个人资料</span>
+            </div>
+            <div class="menu-item" data-view="friends">
+              <span class="menu-item-icon">👥</span>
+              <span>好友</span>
+              <span class="menu-badge" id="menuFriendBadge">0</span>
+            </div>
+            <div class="menu-item" data-view="requests">
+              <span class="menu-item-icon">📩</span>
+              <span>好友申请</span>
+              <span class="menu-badge" id="menuRequestBadge">0</span>
+            </div>
+          </div>
+
+          <!-- 好友列表视图 -->
+          <div id="menuFriendsView" class="hidden">
+            <div class="menu-view-header">
+              <button class="btn btn-small menu-back-btn" data-view="home">← 返回</button>
+              <span>好友</span>
+              <button class="btn btn-small" id="menuAddFriendBtn">＋</button>
+            </div>
+            <div class="menu-view-body" id="menuFriendList"></div>
+          </div>
+
+          <!-- 好友申请视图 -->
+          <div id="menuRequestsView" class="hidden">
+            <div class="menu-view-header">
+              <button class="btn btn-small menu-back-btn" data-view="home">← 返回</button>
+              <span>好友申请</span>
+            </div>
+            <div class="menu-view-body" id="menuRequestList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 大厅界面 ===== -->
+    <div id="view-lobby" class="view">
+      <!-- 欢迎页 -->
+      <section class="lobby-card" id="welcomeCard">
+        <div class="welcome-section">
+          <svg viewBox="0 0 60 60" class="welcome-logo">
+            <polygon points="30,4 56,52 4,52" fill="none" stroke="#e63946" stroke-width="3"/>
+            <polygon points="30,14 48,48 12,48" fill="none" stroke="#e63946" stroke-width="2" opacity="0.5"/>
+            <polygon points="30,26 42,46 18,46" fill="none" stroke="#e63946" stroke-width="1" opacity="0.3"/>
+          </svg>
+          <h2 class="welcome-title">欢迎加入三角机构</h2>
+          <p class="welcome-sub">登录以创建或加入房间</p>
+          <div class="welcome-btns">
+            <button class="btn btn-primary" id="showLoginBtn">登录</button>
+            <button class="btn btn-secondary" id="showRegisterBtn">注册</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 登录/注册表单 -->
+      <section class="lobby-card hidden" id="authCard">
+        <div class="auth-back-bar" id="authBackBar">
+          <button class="btn btn-small auth-back-btn" id="authBackBtn">← 返回</button>
+          <span class="auth-title" id="authFormTitle">登录</span>
+        </div>
+        <div class="lobby-panel" id="panel-login">
+          <div class="input-group">
+            <label>用户名</label>
+            <input type="text" class="input input-password" id="loginUsername" maxlength="16" placeholder="输入用户名" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <label>密码</label>
+            <input type="password" class="input input-password" id="loginPassword" placeholder="密码" autocomplete="current-password">
+          </div>
+          <div class="auth-error" id="loginError"></div>
+          <button class="btn btn-primary" id="loginBtn" style="width:100%;">登录</button>
+        </div>
+        <div class="lobby-panel hidden" id="panel-register">
+          <div class="input-group">
+            <label>用户名</label>
+            <input type="text" class="input input-password" id="registerUsername" maxlength="16" placeholder="2-16个字符" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label>密码</label>
+            <input type="password" class="input input-password" id="registerPassword" placeholder="至少4位" autocomplete="new-password">
+          </div>
+          <div class="auth-error" id="registerError"></div>
+          <button class="btn btn-primary" id="registerBtn" style="width:100%;">注册</button>
+        </div>
+      </section>
+
+      <!-- 已登录状态 -->
+      <section class="lobby-card hidden" id="authLoggedIn">
+        <div class="logged-in-bar">
+          <span class="logged-in-icon">✓</span>
+          <span>已登录：<strong id="loggedInUsername">-</strong></span>
+          <button class="btn btn-small" id="logoutBtn">退出</button>
+        </div>
+      </section>
+
+      <!-- 登录后才能看到的内容 -->
+      <div class="lobby-gated hidden" id="lobbyGated">
+        <!-- 房间卡片 -->
+        <section class="lobby-card">
+          <div class="lobby-tabs">
+            <button class="lobby-tab active" data-tab="create">创建房间</button>
+            <button class="lobby-tab" data-tab="join">加入房间</button>
+          </div>
+
+          <!-- 创建房间 -->
+          <div class="lobby-panel" id="panel-create">
+            <p class="lobby-desc">创建一个房间，其他玩家输入房间号加入</p>
+            <div class="input-group">
+              <label>服务器地址</label>
+              <input type="text" class="input input-ip" id="serverIpCreate" placeholder="例如 192.168.1.100" autocomplete="off">
+            </div>
+            <button class="btn btn-primary" id="createRoomBtn">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="10,2 18,16 2,16"/>
+                <line x1="10" y1="8" x2="10" y2="14"/>
+                <line x1="7" y1="11" x2="13" y2="11"/>
+              </svg>
+              创建房间
+            </button>
+          </div>
+
+          <!-- 加入房间 -->
+          <div class="lobby-panel hidden" id="panel-join">
+            <p class="lobby-desc">输入GM给你的房间号和昵称</p>
+            <div class="input-group">
+              <label>服务器地址</label>
+              <input type="text" class="input input-ip" id="serverIpJoin" placeholder="例如 192.168.1.100" autocomplete="off">
+            </div>
+            <div class="input-group">
+              <label>房间号</label>
+              <input type="text" class="input" id="roomCodeInput" maxlength="4" placeholder="例如 ABCD" autocomplete="off">
+            </div>
+            <div class="input-group">
+              <label>昵称</label>
+              <input type="text" class="input" id="playerNameInput" maxlength="8" placeholder="你的名字" autocomplete="off">
+            </div>
+            <button class="btn btn-primary" id="joinRoomBtn">加入房间</button>
+          </div>
+
+          <div class="lobby-status" id="lobbyStatus"></div>
+        </section>
+
+      </div>
+
+      <!-- 添加好友弹窗 -->
+      <div id="friendSearchOverlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-header">
+            <h2>添加好友</h2>
+            <button class="btn btn-small" id="friendSearchCloseBtn">✕</button>
+          </div>
+          <div class="overlay-body">
+            <div class="input-group">
+              <label>搜索用户名</label>
+              <input type="text" class="input input-password" id="friendSearchInput" maxlength="16" placeholder="输入用户名搜索" autocomplete="off">
+            </div>
+            <div class="friend-search-results" id="friendSearchResults"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 房间界面 ===== -->
+    <div id="view-room" class="view hidden">
+      <!-- 房间信息栏 -->
+      <section class="room-bar">
+        <div class="room-bar-left">
+          <div class="room-info">
+            <span class="room-code-label">房间</span>
+            <span class="room-code" id="roomCodeDisplay">----</span>
+          </div>
+          <div class="room-info" id="roomServerInfo">
+            <span class="room-code-label">服务器</span>
+            <span class="room-server-ip" id="roomServerIp">-</span>
+          </div>
+        </div>
+        <div class="room-role-badge" id="roleBadge">GM</div>
+        <button class="btn btn-small btn-leave" id="leaveRoomBtn">离开</button>
+      </section>
+
+      <div class="scroll-view">
+        <!-- 玩家列表 -->
+        <section class="player-list" id="playerList">
+          <span class="player-chip gm-chip">GM</span>
+        </section>
+
+        <!-- 我的角色 -->
+        <section class="my-char-bar" id="myCharBar">
+          <div class="my-char-info" id="myCharInfo">
+            <span class="my-char-label">我的角色</span>
+            <span class="my-char-summary" id="myCharSummary">未创建</span>
+          </div>
+          <button class="btn btn-small" id="myCharBtn">查看</button>
+        </section>
+
+        <!-- 骰子区 -->
+        <section class="dice-area">
+          <div class="dice-row" id="diceRow">
+            <div class="die" data-index="0">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+            <div class="die" data-index="1">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+            <div class="die" data-index="2">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+            <div class="die" data-index="3">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+            <div class="die" data-index="4">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+            <div class="die" data-index="5">
+              <div class="die-inner">
+                <span class="die-value">-</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 结果面板 -->
+        <section class="result-panel" id="resultPanel">
+          <div class="result-row">
+            <div class="result-stat">
+              <span class="stat-label">3 的数量</span>
+              <span class="stat-value" id="threeCount">0</span>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">结果</span>
+              <span class="stat-value" id="rollResult">等待投掷</span>
+            </div>
+            <div class="result-stat" id="rolledByStat">
+              <span class="stat-label">投掷者</span>
+              <span class="stat-value" id="rolledByName">-</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 混沌面板 -->
+        <section class="chaos-panel">
+          <div class="chaos-header">
+            <div class="chaos-label">
+              <span class="chaos-icon">☢</span>
+              <span>混沌</span>
+            </div>
+            <div class="chaos-controls">
+              <button class="btn btn-small chaos-edit-btn" id="chaosMinusBtn" title="混沌-1">−</button>
+              <button class="btn btn-small chaos-edit-btn" id="chaosPlusBtn" title="混沌+1">+</button>
+              <button class="btn btn-danger" id="clearChaosBtn" title="清空所有混沌（仅GM）">
+                <span class="btn-icon">✕</span>
+                <span class="btn-text">清空</span>
+              </button>
+            </div>
+          </div>
+          <div class="chaos-bars" id="chaosBars"></div>
+          <div class="chaos-value" id="chaosValue">0</div>
+        </section>
+
+        <!-- QA 调整面板 -->
+        <section class="qa-adjust-panel hidden" id="qaAdjustPanel">
+          <div class="qa-adjust-header">
+            <span class="qa-adjust-title">🎲 点击骰子 · 花 QA 改骰面</span>
+          </div>
+          <div class="qa-apt-grid" id="qaAptGrid"></div>
+          <div class="qa-adjust-preview" id="qaAdjustPreview"></div>
+        </section>
+
+        <!-- 操作按钮 -->
+        <section class="actions">
+          <button class="btn btn-primary" id="rollBtn">
+            <span class="btn-dice-icon">▼</span>
+            <span>投掷 6D4</span>
+          </button>
+          <button class="btn btn-primary hidden" id="confirmQABtn">
+            <span>✓ 确认掷骰</span>
+          </button>
+
+          <!-- 额外骰子折叠 -->
+          <div class="extra-dice-box">
+            <button class="btn btn-small extra-dice-toggle" id="extraDiceToggle">
+              🎲 额外骰子 <span class="extra-dice-arrow">▾</span>
+            </button>
+            <div class="extra-dice-panel hidden" id="extraDicePanel">
+              <div class="extra-dice-grid" id="extraDiceGrid"></div>
+              <button class="btn btn-primary" id="rollExtraBtn">🎲 掷额外骰子</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 投掷历史 -->
+        <section class="history" id="historySection">
+          <div class="history-header">
+            <h2>投掷记录</h2>
+            <button class="btn btn-small" id="clearHistoryBtn">清空</button>
+          </div>
+          <div class="history-list" id="historyList">
+            <div class="history-empty">还没有投掷记录</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== 角色详情弹窗 ===== -->
+    <div id="charDetailOverlay" class="overlay hidden">
+      <div class="overlay-card" id="charDetailContent">
+        <div class="overlay-header">
+          <h2 id="charDetailName">角色详情</h2>
+          <button class="btn btn-small" id="charDetailCloseBtn">✕</button>
+        </div>
+        <div class="overlay-body" id="charDetailBody"></div>
+      </div>
+    </div>
+
+    <!-- ===== 掷骰模式弹窗 ===== -->
+    <div id="rollModal" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="overlay-header">
+          <h2>选择掷骰方式</h2>
+          <button class="btn btn-small" id="rollModalCloseBtn">✕</button>
+        </div>
+        <div class="overlay-body" id="rollModalBody"></div>
+      </div>
+    </div>
+
+    <!-- ===== QA 骰子调整弹窗 ===== -->
+    <div id="qaDieOverlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="overlay-header">
+          <h2 id="qaDieTitle">调整骰子</h2>
+          <button class="btn btn-small" id="qaDieCloseBtn">✕</button>
+        </div>
+        <div class="overlay-body" id="qaDieBody"></div>
+      </div>
+    </div>
+
+    <!-- ===== 角色创建界面 ===== -->
+    <div id="view-character" class="view hidden">
+      <div class="char-header">
+        <button class="btn btn-small" id="charBackBtn">← 返回</button>
+        <h2>创建角色</h2>
+        <div class="char-step-indicator" id="stepIndicator">1/3</div>
+      </div>
+      <div class="char-content" id="charContent"></div>
+    </div>
+  </div>
+
+  <script src="js/dice.js?v=25"></script>
+  <script src="js/arc-data.js?v=25"></script>
+  <script src="js/network.js?v=25"></script>
+  <script src="js/character.js?v=25"></script>
+  <script src="js/app.js?v=25"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      // 狠一点：清掉所有缓存 + 注销旧 SW
+      caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))));
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      });
+    }
+  </script>
+</body>
+</html>
